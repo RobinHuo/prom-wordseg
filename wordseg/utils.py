@@ -89,7 +89,7 @@ class Features:
         features = []
 
         for file in tqdm(files, desc="Loading features"):
-            encodings = torch.from_numpy(np.load(file))
+            encodings = torch.from_numpy(np.load(file).astype(np.float32))
             if len(encodings.shape) == 1: # if only one dimension, add a dimension
                 features.append(encodings.unsqueeze(0))
             else:

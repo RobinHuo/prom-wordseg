@@ -143,7 +143,7 @@ if __name__ == "__main__":
     else:
         with open(args.load_hyperparams) as json_file:
             params = json.load(json_file)
-            dataset_name = args.alignments_dir.stem
+            # dataset_name = args.alignments_dir.stem
             if args.layer != -1:
                 params = params[args.model][str(args.layer)]
             else:
