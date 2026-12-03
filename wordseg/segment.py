@@ -13,6 +13,28 @@ from scipy.signal import find_peaks
 from scipy.signal import peak_prominences
 from sklearn.preprocessing import StandardScaler
 
+def adjacent_cosine_distances(embedding):
+    """
+    Cosine distances between adjacent frames, as scipy.spatial.distance.cosine
+    computes them (clipped to [0, 2]), for all frames at once. They are computed in
+    float64, so they can differ from scipy's for float32 input by rounding (~1e-7).
+
+    Parameters
+    ----------
+    embedding : numpy.ndarray or torch.Tensor
+        The (frames x dim) features of an utterance
+
+    Returns
+    -------
+    distances : numpy.ndarray
+        The (frames - 1) distances between each frame and the next
+    """
+
+    embedding = np.asarray(embedding, dtype=np.float64)
+    a, b = embedding[:-1], embedding[1:]
+    similarity = (a * b).sum(axis=1) / np.sqrt((a * a).sum(axis=1) * (b * b).sum(axis=1))
+    return np.clip(1.0 - similarity, 0.0, 2.0)
+
 class Segmentor:
     """
     The object containing all hyperparameters and methods to segment the embeddings into words
@@ -62,7 +84,7 @@ class Segmentor:
                 euclidean_dist = scaler.transform(euclidean_dist.reshape(-1, 1))
                 self.distances.append(euclidean_dist.reshape(-1))
             elif self.distance == "cosine":
-                cosine_distances = np.array([distance.cosine(embedding[i], embedding[i + 1]) for i in range(embedding.shape[0] - 1)])
+                cosine_distances = adjacent_cosine_distances(embedding)
                 scaler.fit(cosine_distances.reshape(-1, 1))
                 cosine_distances = scaler.transform(cosine_distances.reshape(-1, 1))
                 self.distances.append(cosine_distances.reshape(-1))
